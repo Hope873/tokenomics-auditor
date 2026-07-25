@@ -1,0 +1,1 @@
+Tokenomics Auditor MVP — A Streamlit-powered Web3 SaaS application that performs automated fundamental and tokenomics audits on crypto assets. Integrates CoinGecko data pipelines to generate key valuation metrics, automated risk flags, and gated PDF executive reports.
