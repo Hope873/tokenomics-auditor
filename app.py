@@ -16,7 +16,11 @@ st.set_page_config(page_title="Tokenomics Auditor Pro", page_icon="🪙", layout
 # ==========================================
 
 # Stripe Payment Link (Replace with your actual Stripe Checkout URL)
-STRIPE_CHECKOUT_URL = "https://buy.stripe.com/your_test_link"
+LEMONSQUEEZY_CHECKOUT_URL = "https://tokenomics-auditor.lemonsqueezy.com/checkout/buy/8b30dafe-6b5d-40da-9acc-c9072eb36fff"
+# Check URL parameters for successful payment redirect
+query_params = st.query_params
+if query_params.get("paid") == "true":
+    st.session_state["is_pro"] = True
 
 if "is_pro" not in st.session_state:
     st.session_state["is_pro"] = False
@@ -323,28 +327,28 @@ def build_pdf_bytes(audit_data):
 # 2. SIDEBAR & SUBSCRIPTION CONTROLS
 # ==========================================
 
-st.sidebar.title("💳 Plan & Subscription")
-
-if st.session_state["is_pro"]:
-    st.sidebar.success("⚡ **Pro Subscriber Active**")
-    st.sidebar.write("• Unlimited Searches")
-    st.sidebar.write("• Full TVL & FDV Analytics")
-    st.sidebar.write("• Executive PDF Exports Enabled")
-else:
-    st.sidebar.info("🔒 **Free Tier Active**")
-    remaining = max(0, FREE_SEARCH_LIMIT - st.session_state["daily_searches"])
-    st.sidebar.write(f"Remaining Free Queries: **{remaining}/{FREE_SEARCH_LIMIT}**")
-    st.sidebar.markdown("---")
-    st.sidebar.markdown("### Upgrade to Pro ($29/mo)")
-    st.sidebar.markdown("[👉 Subscribe via Stripe Checkout](%s)" % STRIPE_CHECKOUT_URL)
+with st.sidebar:
+    st.title("💳 Plan & Subscription")
     
-    st.sidebar.markdown("---")
-    # Dev/Demo Bypass Toggle
-    passcode = st.sidebar.text_input("Enter Pro Passcode:", type="password")
-    if passcode == "PRO2026":
-        st.session_state["is_pro"] = True
-        st.sidebar.success("Pro Mode Unlocked!")
-        st.rerun()
+    if st.session_state.get("is_pro", False):
+        st.success("⚡ Pro Tier Active")
+    else:
+        st.info("🔒 Free Tier Active")
+        st.write(f"Remaining Free Queries: **{FREE_SEARCH_LIMIT - st.session_state['daily_searches']}/{FREE_SEARCH_LIMIT}**")
+        
+        st.divider()
+        st.subheader("Upgrade to Pro ($29/mo)")
+        
+        # Lemon Squeezy Checkout Link
+        st.markdown(f"[👉 **Subscribe to Pro ($29/mo)**]({LEMONSQUEEZY_CHECKOUT_URL})")
+        
+        st.divider()
+        
+        # Admin / Passcode Fallback
+        passcode = st.text_input("Enter Pro Passcode:", type="password")
+        if passcode == "PRO2026":
+            st.session_state["is_pro"] = True
+            st.rerun()
 
 # ==========================================
 # 3. MAIN UI INTERFACE
